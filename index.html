@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kartenbuch</title>
+<meta name="claude:search" content="Werkzeug für die Entwicklung eines Fantasy-Rollenspiels. Man zeichnet Karten mit Unterkarten und platziert Orte. NPCs, Monster, Items, Crafting-Rezepte, Quests, Lore-Bücher und Notizen werden in eigenen Tabs verwaltet und miteinander verknüpft.">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@400;600;800&family=Alegreya+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bar:#3b2a22;--fg:#f3e6c8;--sel:#c59a3d;--sheet:#f7edd3;--ink:#2e2118;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#1d1613;--sheet:#2b221c;--fg:#eadcbc;--ink:#eadcbc;color-scheme:dark}}
+:root[data-theme="dark"]{--bar:#1d1613;--sheet:#2b221c;--fg:#eadcbc;--ink:#eadcbc;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0;overflow:hidden}
+body{display:flex;flex-direction:column;background:var(--bar);color:var(--fg);font:16px Alegreya,Georgia,serif;user-select:none;-webkit-user-select:none}
+.row{display:flex;gap:6px;padding:6px 8px;overflow-x:auto;flex:none;align-items:center}
+button,.btn{font:inherit;color:inherit;background:none;border:1px solid #8a6d4b;border-radius:6px;min-height:40px;padding:4px 10px;white-space:nowrap;cursor:pointer}
+button.on{background:var(--sel);color:#2e2118}
+.dot{width:36px;min-width:36px;border-radius:50%;padding:0}.dot.on{outline:3px solid var(--sel);outline-offset:-1px}
+#icons button{display:flex;flex-direction:column;align-items:center;font-size:13px;min-width:62px}
+[hidden]{display:none!important}
+#wrap{flex:1;position:relative;min-height:0}
+canvas#map{width:100%;height:100%;display:block;touch-action:none;background:#e9d8ac}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:100%;background:var(--sheet);color:var(--ink);border-top:4px solid var(--sel);padding:12px;display:flex;flex-direction:column;gap:8px}
+#sheet input,#sheet textarea{font:inherit;color:inherit;background:transparent;border:1px solid #8a6d4b;border-radius:6px;padding:8px;width:100%;user-select:text;-webkit-user-select:text}
+#name{font:700 20px "Alegreya SC",Georgia,serif!important}
+#note{height:28vh;min-height:60px;resize:none}
+#msg{font-size:14px;padding:0 8px}
+@media(min-width:800px){#sheet{left:auto;top:0;width:340px;border-top:0;border-left:4px solid var(--sel)}#note{flex:1;height:auto}}
+:root{--bar:#fff;--fg:#1f2430;--ink:#1f2430;--sheet:#fff;--sel:#5b5bd6;--soft:#f0f1f6}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#161920;--fg:#e8eaf0;--ink:#e8eaf0;--sheet:#1e222b;--soft:#272c37}}
+:root[data-theme="dark"]{--bar:#161920;--fg:#e8eaf0;--ink:#e8eaf0;--sheet:#1e222b;--soft:#272c37}
+body{font:15px Manrope,system-ui,sans-serif}
+button,.btn{border:0;border-radius:12px;background:var(--soft);font-weight:600}
+button.on{background:var(--sel);color:#fff}
+canvas#map{background:#efe6cf}
+#tabs button{flex:1;border-radius:99px}
+#sheet{border:0;border-radius:20px 20px 0 0;box-shadow:0 -6px 30px #0004;z-index:2}
+#sheet input,#sheet textarea{border:0;background:var(--soft);border-radius:12px}
+#name{font:800 20px Manrope,sans-serif!important}
+#list{position:absolute;inset:0;overflow:auto;background:var(--bar);padding:8px 12px 24px}
+#q{width:100%;font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:12px}
+#list h2{font-size:15px;margin:18px 0 8px}
+#list .card{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-bottom:8px;padding:12px;white-space:normal}
+.badge{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center}
+.card span:last-child{min-width:0;overflow-wrap:anywhere}
+.card small{display:block;font-weight:400;opacity:.7;overflow:hidden;max-height:2.8em}
+#sheet{overflow:auto}#links{display:flex;flex-wrap:wrap;gap:6px;align-items:center;flex:none}#links select{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:10px;max-width:100%}
+#sheet>*{flex:none}#note{flex:none;height:16vh}#tabs button{padding:4px 6px}#fields{display:grid;gap:8px}#fields label{font-size:13px;font-weight:600;display:grid;gap:4px}#fields select,#fields textarea,#stf{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:8px;width:100%}#stf{margin-top:8px}
+</style>
+<style>
+:root{--bar:#f7f6fb;--card:#fff;--fg:#1c1e2e;--ink:#1c1e2e;--sheet:#fff;--soft:#eceaf4;--sel:#6d4aff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#10121c;--card:#1a1d2b;--fg:#eceaf6;--ink:#eceaf6;--sheet:#1a1d2b;--soft:#272b3d;--sel:#8065ff}}
+:root[data-theme="dark"]{--bar:#10121c;--card:#1a1d2b;--fg:#eceaf6;--ink:#eceaf6;--sheet:#1a1d2b;--soft:#272b3d;--sel:#8065ff}
+button,.btn{border-radius:14px;transition:background .15s,transform .1s}button:active{transform:scale(.96)}
+button.on{background:linear-gradient(135deg,var(--sel),#a855f7)}
+#tabs{order:9;gap:2px;background:var(--card);box-shadow:0 -4px 20px #0002;border-radius:22px 22px 0 0;padding:8px 6px}
+#tabs button,#tools button,#tools .btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;min-height:52px}
+#tabs button{background:none;border-radius:16px;min-width:0}#tabs button.on{background:var(--soft);color:var(--sel)}
+#tools button,#tools .btn{min-width:66px}#tools .btn{border-radius:14px;padding:4px 8px}
+.dot{border:3px solid var(--card);box-shadow:0 2px 6px #0004;transition:none}.dot.on{outline:3px solid var(--sel);outline-offset:0}
+#msg:empty{display:none}#msg{padding:4px 12px}
+#wrap{margin:0 8px 8px;border-radius:22px;overflow:hidden;box-shadow:0 4px 24px #0003}
+canvas#map{background:radial-gradient(ellipse at center,#f6eed8 40%,#dcc99c)}
+#list{background:var(--bar)}#q{background:var(--card);box-shadow:0 2px 10px #0001}#stf{background:var(--card)}
+#list h2{font:700 17px Cinzel,serif}
+#list .card{background:var(--card);border-radius:18px;box-shadow:0 3px 14px #0000001a;padding:14px}
+.badge{border-radius:14px;width:46px;height:46px}
+#name{font:700 21px Cinzel,serif!important}
+#sheet{box-shadow:0 -10px 40px #0005;padding:18px 14px;animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+@media(prefers-reduced-motion:reduce){#sheet{animation:none}button{transition:none}}
+#links .lh{width:100%;font-weight:800;margin-top:8px}#links .ref{flex:1 1 70%;display:flex;align-items:center;gap:10px;text-align:left;border-left:5px solid var(--c);padding:8px 10px;white-space:normal}#links .ref .badge,.chip .badge{color:#fff;background:var(--c)}#links .ref .badge{width:34px;height:34px}#links .ref i{margin-left:auto;font-style:normal;font-size:20px}
+#list h3{font-size:13px;margin:12px 0 6px;padding-left:10px;border-left:4px solid var(--sel)}.chip{display:inline-block;margin:6px 6px 0 0;padding:2px 8px;border-radius:99px;border:2px solid var(--c);font-size:12px;font-weight:600}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr)}#tabs button{min-height:46px}
+#head{padding:8px 14px}#head strong{font:700 20px Cinzel,serif;margin-right:auto}#head button,#head .btn{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;font-size:13px}
+#tools button{flex:1 0 auto}#list{padding:12px 14px 32px}#list h2{margin:22px 0 10px}
+#links,#fields{padding-top:8px;border-top:1px solid var(--soft)}#del{color:#e5484d}
+@media(max-height:500px){#tabs{grid-template-columns:repeat(8,1fr)}#tabs svg{display:none}#head{display:none}}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6d4aff"><link rel="icon" href="icon-192.png">
+</head>
+<body>
+<header class="row" id="head"><strong>Kartenbuch</strong><button id="save" hidden>Sichern</button><label class="btn">Laden<input id="load" type="file" accept=".json" hidden></label></header>
+<nav class="row" id="tabs"><button data-v="map" class="on">Karte</button><button data-v="quest">Quests</button><button data-v="npc">NPCs</button><button data-v="monster">Monster</button><button data-v="item">Items</button><button data-v="rezept">Rezepte</button><button data-v="buch">Bücher</button><button data-v="list">Notizen</button></nav>
+<div class="row" id="tools">
+ <button data-t="pen" class="on">Stift</button>
+ <button data-t="erase">Radierer</button>
+ <button data-t="icon">Orte</button>
+ <button data-t="hand">Bewegen</button>
+ <button id="undo">Rückgängig</button>
+</div>
+<div class="row" id="pens"></div>
+<div class="row" id="icons" hidden></div>
+<div class="row" id="crumb" hidden><button id="back"></button></div>
+<div id="msg" role="status"></div>
+<div id="wrap">
+ <canvas id="map" aria-label="Karte"></canvas>
+ <div id="list" hidden><input id="q" type="search" placeholder="Suchen" aria-label="Suchen"><select id="stf" aria-label="Nach Status filtern"><option value="">Alle Status</option><option>Idee</option><option>In Arbeit</option><option>Fertig</option></select><button id="add" class="on" style="width:100%;margin-top:8px"></button><div id="cards"></div></div>
+ <div id="sheet" hidden>
+  <button id="show">Auf der Karte zeigen</button>
+  <input id="name" aria-label="Name des Ortes">
+  <div id="fields"></div>
+  <textarea id="note" placeholder="Notizen: Bewohner, Gerüchte, Quests, Schätze …" aria-label="Notizen"></textarea>
+  <div id="links"></div>
+  <div style="display:flex;justify-content:space-between"><button id="del">Löschen</button><button id="close" class="on">Fertig</button></div>
+ </div>
+</div>
+<script>
+const $=s=>document.querySelector(s), cv=$('#map'), cx=cv.getContext('2d');
+const TYPES={
+ stadt:['Stadt','M2 21V9h5v12M7 21V5l5-3 5 3v16M17 21v-10h5v10M2 21h20M11 21v-5h2v5'],
+ dorf:['Dorf','M2 20v-7l5-4 5 4v7zM12 20v-9l5-4 5 4v9z'],
+ haus:['Haus','M4 21V11l8-7 8 7v10zM10 21v-6h4v6'],
+ muehle:['Mühle','M8 22l2-12h4l2 12zM12 9L4 1M12 9l8-8M12 9l-8 8M12 9l8 8'],
+ burg:['Burg','M3 21V4h3v3h2V4h3v3h2V4h3v3h2V4h3v17zM10 21v-4a2 2 0 014 0v4'],
+ dungeon:['Dungeon','M3 21V12a9 9 0 0118 0v9zM7 21v-9M12 21V7M17 21v-9M5 15h14'],
+ hoehle:['Höhle','M1 21L6 9l5-5 7 4 5 13zM8 21c0-9 8-9 8 0'],
+ turm:['Turm','M8 22V9h8v13zM6 9l6-8 6 8zM11 13h2v3h-2z'],
+ tempel:['Tempel','M2 9l10-7 10 7zM5 9v11M10 9v11M14 9v11M19 9v11M2 21h20'],
+ taverne:['Taverne','M5 7h11v14H5zM16 10h3a2 2 0 012 2v3a2 2 0 01-2 2h-3M8 10v8M12 10v8'],
+ wald:['Wald','M7 2L2 13h10zM7 13v6M17 7l-5 11h10zM17 18v4'],
+ berg:['Berg','M1 20L9 5l5 9 3-4 6 10zM6 11l3 2 3-2']
+};
+const ICONS={
+ stadt:'M3 21V10l4-3 4 3v11zM12 21V6l4.5-4L21 6v15zM6 12h2v3H6zM15 8h3v3h-3zM15 14h3v3h-3z',
+ dorf:'M1 20v-7l6-5 6 5v7zM14 20v-6.5L12.5 12l5-4 5.5 4.5V20zM5 20v-4h4v4z',
+ haus:'M12 3l10 9h-3v9H5v-9H2zM10 21v-6h4v6z',
+ muehle:'M9 22l1.5-10h3L15 22zM11 10L3 4l2-2 7 7zM13 9l6-7 2 2-7 7zM14 12l7 6-2 2-6-7zM10 13l-5 7-2-2 6-6z',
+ burg:'M3 22V3h3v3h2V3h3v6h2V3h3v3h2V3h3v19zM9 22v-5a3 3 0 016 0v5z',
+ dungeon:'M12 2C6.5 2 3 6 3 11c0 3 1.5 5 3 6v4h3v-2h2v2h2v-2h2v2h3v-4c1.5-1 3-3 3-6 0-5-3.5-9-9-9zM8.5 9a2.5 2.5 0 100 5 2.5 2.5 0 000-5zM15.5 9a2.5 2.5 0 100 5 2.5 2.5 0 000-5z',
+ hoehle:'M1 21C2 9 7 3 12 3s10 6 11 18zM7 21c0-12 10-12 10 0z',
+ turm:'M7 22l1-12H6V3h3v2h2V3h2v2h2V3h3v7h-2l1 12zM11 12h2v4h-2z',
+ tempel:'M2 8l10-6 10 6v2H2zM4 11h3v8H4zM10.5 11h3v8h-3zM17 11h3v8h-3zM2 20h20v2H2z',
+ taverne:'M4 6h12v16H4zM16 9h3a3 3 0 013 3v3a3 3 0 01-3 3h-3v-2.5h3v-4h-3zM7 9h2v10H7zM11 9h2v10h-2z',
+ wald:'M8 2l6 9h-2.5L15 17H9v5H7v-5H1l3.5-6H2zM17 7l6 9h-5v5h-2v-5h-1.5l1-3z',
+ berg:'M1 21L9 4l5 10 3-5 6 12zM9 8l-2 5 2-1 2 1z'
+};
+Object.assign(TYPES,{npc:['NPC'],item:['Item'],notiz:['Notiz']});
+Object.assign(ICONS,{npc:'M12 2a5 5 0 110 10 5 5 0 010-10zM3 22c0-11 18-11 18 0z',item:'M9 2h6v2h-1v4l5 8c2 3 0 6-3 6H8c-3 0-5-3-3-6l5-8V4H9zM8.5 15h7L12 9.5z',notiz:'M5 2h10l5 5v15H5zM8 10h9v2H8zM8 15h9v2H8z'});
+let tab='map',cur=0,views={};
+const isLoc=p=>!['npc','item','notiz','quest','monster','buch'].includes(p.t),byId=id=>S.places.find(p=>p.id===id),here=o=>(o.m||0)===cur;
+function goMap(id){views[cur]=view;cur=id;view=views[id]||{x:0,y:0,z:1};crumb();draw()}
+function crumb(){if(cur&&!byId(cur)){cur=0;view=views[0]||{x:0,y:0,z:1};draw()}$('#crumb').hidden=tab!=='map'||!cur;if(cur)$('#back').textContent='← Zurück (Karte: '+byId(cur).n+')'}
+document.querySelector('#back').onclick=()=>{const p=byId(cur);shut();goMap(p.m||0)};
+function extra(p,head,row,box){const PART={item:['npc','monster'],npc:['item'],monster:['item']};if(!PART[p.t])return;
+ const save=()=>{store();list();links(p)};
+ const x=f=>{const b=document.createElement('button');b.textContent='✕';b.setAttribute('aria-label','Verknüpfung entfernen');b.onclick=()=>{f();save()};box.append(b)};
+ const choose=(label,arr,f)=>{const s=document.createElement('select');s.setAttribute('aria-label',label);s.add(new Option(label,''));for(const o of arr)s.add(new Option(o.n,o.id));s.onchange=()=>{f(+s.value);save()};box.append(s)};
+ const on=o=>p.refs?.includes(o.id)||o.refs?.includes(p.id);
+ for(const t of PART[p.t]){const all=S.places.filter(o=>o.t===t);
+ head(t==='npc'?'Verknüpfte NPCs':t==='monster'?'Wird erbeutet von':p.t==='monster'?'Beute':'Verknüpfte Items');
+ for(const o of all.filter(on)){row(o);x(()=>{p.refs=(p.refs||[]).filter(i=>i!==o.id);o.refs=(o.refs||[]).filter(i=>i!==p.id)})}
+ choose('+ '+TYPES[t][0]+' verknüpfen',all.filter(o=>!on(o)),id=>(p.refs=p.refs||[]).push(id))}
+ if(p.t!=='item')return;
+ p.rez=(p.rez||[]).filter(z=>byId(z.id));
+ head('Crafting-Rezept: Zutaten und Menge');
+ for(const z of p.rez){row(byId(z.id));const i=document.createElement('input');i.type='number';i.min=1;i.value=z.n;i.setAttribute('aria-label','Menge');i.style.width='70px';i.oninput=()=>{z.n=+i.value||1;later()};box.append(i);x(()=>p.rez=p.rez.filter(y=>y!==z))}
+ choose('+ Zutat hinzufügen',S.places.filter(o=>o.t==='item'&&o!==p&&!p.rez.some(z=>z.id===o.id)),id=>p.rez.push({id,n:1}));
+ const used=S.places.filter(o=>o.rez?.some(z=>z.id===p.id));if(used.length){head('Wird gebraucht für');used.forEach(row)}}
+function links(p){const box=$('#links');box.textContent='';
+ const btn=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;box.append(b)};
+ const head=t=>{const h=document.createElement('div');h.className='lh';h.textContent='🔗 '+t;box.append(h)};
+ const row=e=>{const b=document.createElement('button');b.className='ref';b.style.setProperty('--c',COL[e.t]);b.innerHTML=`<span class="badge">${svg(e.t)}</span><span></span><i>›</i>`;b.children[1].textContent=TYPES[e.t][0]+': '+e.n;b.onclick=()=>open(e);box.append(b)};
+ const qs=S.places.filter(q=>q.t==='quest'&&q.refs?.includes(p.id));if(qs.length){head('Kommt in diesen Quests vor');qs.forEach(row)}
+ if(p.t==='quest'){p.refs=(p.refs||[]).filter(byId);
+  head('Gehört zu dieser Quest');
+  for(const id of p.refs){const e=byId(id);row(e);btn('✕',()=>{p.refs=p.refs.filter(r=>r!==id);store();links(p)})}
+  const s=document.createElement('select');s.setAttribute('aria-label','Verknüpfen');s.add(new Option('+ Ort, NPC oder Item verknüpfen',''));
+  for(const o of S.places.filter(o=>!['notiz','quest'].includes(o.t)&&!p.refs.includes(o.id)))s.add(new Option(TYPES[o.t][0]+': '+o.n,o.id));
+  s.onchange=()=>{p.refs.push(+s.value);store();links(p)};box.append(s)}
+ else if(isLoc(p)){btn('Unterkarte öffnen',()=>{view_('map');goMap(p.id)});
+  head('Hier zu finden');S.places.filter(e=>e.at===p.id).forEach(row);
+  for(const t of ['npc','monster','item'])btn('+ '+TYPES[t][0],()=>{snap();const e={id:Date.now(),t,n:NEU[t][1],text:'',at:p.id};S.places.push(e);store();list();open(e)})}
+ else if(p.t!=='notiz'){head('Befindet sich in');const s=document.createElement('select');s.setAttribute('aria-label','Befindet sich in');s.add(new Option('Kein Ort zugeordnet',''));
+  for(const o of S.places.filter(isLoc))s.add(new Option(o.n,o.id));s.value=p.at&&byId(p.at)?p.at:'';s.onchange=()=>{p.at=+s.value||undefined;store();list()};box.append(s);
+  if(p.at&&byId(p.at))row(byId(p.at));extra(p,head,row,box)}}
+TYPES.monster=['Monster'];TYPES.buch=['Lore-Buch'];
+ICONS.monster='M3 3l5 4h8l5-4-1 9c0 6-4 10-8 10s-8-4-8-10zM7 11l4 2-3 2zM17 11l-4 2 3 2z';
+ICONS.buch='M3 4c4-2 7-1 8 1v16c-2-2-5-2-8-1zM21 4c-4-2-7-1-8 1v16c2-2 5-2 8-1z';
+TYPES.quest=['Quest'];ICONS.quest='M5 2h14v20l-7-4-7 4zM11 6h2v6h-2zM11 13.5h2v2h-2z';
+const AUTO=[['Schlüssel',/schlüssel/i],['Verbrauchsgegenstände',/trank|elixier|brot|fleisch|apfel|nahrung|schriftrolle|kraut|salbe|bombe|verbrauch/i],['Dolche',/dolch|messer|stilett/i],['Schwerter',/schwert|klinge|säbel/i],['Äxte',/axt|beil/i],['Bögen & Pfeile',/bogen|armbrust|pfeil|bolzen/i],['Stäbe',/stab|zepter/i],['Rüstungen',/rüstung|helm|schild|handschuh|stiefel|panzer|umhang/i],['Schmuck',/ring|amulett|kette|talisman/i],['Materialien',/\berz|holz|leder|kristall|barren|stoff/i]];
+const ARTEN=['Einzelquest','Questreihe (Kettenquest)','Kampagne','Event-Quest'];
+const catOf=p=>p.t==='monster'?p.f?.gattung?.trim()||'Sonstige Monster':p.t==='buch'?p.f?.reihe?.trim()||'Einzelne Bücher':p.t==='quest'?p.f?.art||ARTEN[0]:p.f?.kat?.trim()||AUTO.find(a=>a[1].test(p.n))?.[0]||'Sonstiges';
+const STAT=['Idee','In Arbeit','Fertig'],FIELDS={
+ item:[['kat','Kategorie (leer = automatisch)'],['selten','Seltenheit',['Gewöhnlich','Ungewöhnlich','Selten','Episch','Legendär']],['preis','Preis'],['schaden','Schaden'],['station','Herstellung an (z. B. Schmiede, Alchemietisch)'],['effekt','Effekt',1]],
+ npc:[['rolle','Rolle'],['leben','Lebenspunkte'],['angriff','Angriff'],['abwehr','Verteidigung'],['dialog','Dialoge',1]],
+ quest:[['art','Art',ARTEN],['schritte','Schritte (eine Zeile pro Schritt)',1],['lohn','Belohnung']]};
+const FIELDS_X={monster:[['gattung','Gattung (z. B. Untote, Bestien)'],['leben','Lebenspunkte'],['angriff','Angriff'],['abwehr','Verteidigung'],['schwach','Schwächen'],['verhalten','Verhalten',1]],buch:[['autor','Autor'],['reihe','Reihe / Thema']]};
+function fields(p){const box=$('#fields');box.textContent='';p.f=p.f||{};
+ const add=(label,el,val,set)=>{const l=document.createElement('label');l.textContent=label;el.value=val;el.oninput=()=>{set(el.value);later()};l.append(el);box.append(l)};
+ const sel_=a=>{const s=document.createElement('select');for(const o of a)s.add(new Option(o,o));return s};
+ add('Status',sel_(STAT),p.st||'Idee',v=>p.st=v);
+ for(const [k,n,o] of FIELDS[p.t]||FIELDS_X[p.t]||[]){const el=Array.isArray(o)?sel_(o):document.createElement(o?'textarea':'input');if(o===1)el.rows=3;if(k==='kat'){el.setAttribute('list','kats');const d=document.createElement('datalist');d.id='kats';for(const c of new Set([...AUTO.map(a=>a[0]),...S.places.filter(x=>x.t==='item').map(catOf)]))d.append(new Option(c));box.append(d)}add(n,el,p.f[k]||(Array.isArray(o)?o[0]:''),v=>p.f[k]=v)}}
+const NEU={monster:['monster','Neues Monster'],buch:['buch','Neues Buch'],rezept:['item','Neues Rezept'],quest:['quest','Neue Quest'],list:['notiz','Neue Notiz'],npc:['npc','Neuer NPC'],item:['item','Neues Item']};
+const CATS=[['Monster','#be123c',['monster']],['Lore-Bücher','#92400e',['buch']],['Crafting-Rezepte','#0369a1',['rezept']],['Quests','#ea580c',['quest']],['Allgemeine Notizen','#64748b',['notiz']],['NPCs','#0f766e',['npc']],['Items','#a21caf',['item']],['Siedlungen','#b7791f',['stadt','dorf','haus']],['Bauwerke','#5b5bd6',['muehle','burg','turm','tempel','taverne']],['Gefahren','#c2413b',['dungeon','hoehle']],['Natur','#2f855a',['wald','berg']]];
+const COL={};CATS.forEach(c=>c[2].forEach(k=>COL[k]=c[1]));
+const P={};for(const k in TYPES){TYPES[k][1]=ICONS[k];P[k]=new Path2D(ICONS[k])}
+const svg=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="${ICONS[k]}"/></svg>`;
+function list(){const box=document.querySelector('#cards'),q=document.querySelector('#q').value.toLowerCase();box.textContent='';
+ for(const [title,c,keys] of CATS){if(tab==='list'?['npc','item','quest','monster','buch','rezept'].includes(keys[0]):keys[0]!==tab)continue;const l=S.places.filter(p=>(keys[0]==='rezept'?p.t==='item'&&(p.rezept||p.rez?.length):keys.includes(p.t))&&(!document.querySelector('#stf').value||(p.st||'Idee')===document.querySelector('#stf').value)&&(p.n+' '+(p.t==='item'?catOf(p):'')+' '+Object.values(p.f||{}).join(' ')+' '+p.text+' '+TYPES[p.t][0]).toLowerCase().includes(q));if(!l.length)continue;
+  const h=document.createElement('h2');h.textContent=`${title} (${l.length})`;h.style.color=c;box.append(h);
+  const sub=['item','quest','monster','buch','rezept'].includes(keys[0]);let last;if(sub)l.sort((a,b)=>catOf(a).localeCompare(catOf(b),'de'));
+  for(const p of l){if(sub&&catOf(p)!==last){last=catOf(p);const s=document.createElement('h3');s.textContent=`${last} (${l.filter(x=>catOf(x)===last).length})`;box.append(s)}const b=document.createElement('button');b.className='card';b.innerHTML=`<span class="badge" style="background:${c};color:#fff">${svg(p.t)}</span><span><b></b><small></small></span>`;
+   b.querySelector('b').textContent=(p.n||TYPES[p.t][0])+' ['+(p.st||'Idee')+']';b.querySelector('small').textContent=p.text||TYPES[p.t][0]+', noch keine Notizen';for(const e of new Set([byId(p.at),...(p.refs||[]).map(byId),...(p.rez||[]).map(z=>byId(z.id)),...S.places.filter(o=>o.at===p.id||o.refs?.includes(p.id))].filter(Boolean))){const t=document.createElement('span');t.className='chip';t.style.setProperty('--c',COL[e.t]);t.textContent='🔗 '+TYPES[e.t][0]+': '+e.n;b.lastChild.append(t)}
+   b.onclick=()=>open(p);box.append(b)}}
+ if(!box.firstChild)box.textContent=q?'Nichts gefunden.':'Noch keine Einträge. Leg oben den ersten an.'}
+let S={strokes:[],places:[]},hist=[],view={x:0,y:0,z:1},tool='pen',color='#2e2118',width=3,type='stadt',sel=null,penSeen=false,canSave=true,timer;
+const KEY='kartenbuch';
+const valid=d=>d&&Array.isArray(d.strokes)&&Array.isArray(d.places)&&d.strokes.every(s=>Array.isArray(s.pts))&&d.places.every(p=>TYPES[p.t]);
+try{const r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);if(valid(d))S=d;else canSave=false}}catch(e){canSave=false}
+const say=t=>$('#msg').textContent=t;
+if(!canSave)say('Speicher nicht lesbar. Änderungen werden nicht automatisch gespeichert.');
+function store(){clearTimeout(timer);if(!canSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){say('Speichern fehlgeschlagen. Bitte mit „Sichern“ eine Datei anlegen.')}}
+const later=()=>{clearTimeout(timer);timer=setTimeout(store,400)};
+addEventListener('pagehide',store);
+const snap=()=>{hist.push({strokes:[...S.strokes],places:S.places.map(p=>({...p}))});if(hist.length>60)hist.shift()};
+let queued=false;
+function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;
+ const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.clearRect(0,0,cv.width,cv.height);
+ cx.setTransform(d*view.z,0,0,d*view.z,d*view.x,d*view.y);cx.lineCap=cx.lineJoin='round';
+ const W=cv.clientWidth/view.z,H=cv.clientHeight/view.z,x0=-view.x/view.z,y0=-view.y/view.z;
+ cx.strokeStyle='#8a6d4b30';cx.lineWidth=1;cx.beginPath();
+ for(let x=Math.floor(x0/50)*50;x<x0+W;x+=50){cx.moveTo(x,y0);cx.lineTo(x,y0+H)}
+ for(let y=Math.floor(y0/50)*50;y<y0+H;y+=50){cx.moveTo(x0,y);cx.lineTo(x0+W,y)}
+ cx.stroke();
+ for(const s of S.strokes){if(!here(s))continue;cx.strokeStyle=s.c;const a=s.pts;
+  for(let i=0;i<a.length;i+=3){const j=i?i-3:0;cx.lineWidth=s.w*(.4+1.2*a[i+2]);cx.beginPath();cx.moveTo(a[j],a[j+1]);cx.lineTo(a[i]+.01,a[i+1]);cx.stroke()}}
+ for(const p of S.places){if(p.x==null||!here(p))continue;cx.save();;cx.translate(p.x,p.y);
+  cx.shadowColor='#0005';cx.shadowBlur=8;cx.shadowOffsetY=3;cx.fillStyle=COL[p.t];cx.beginPath();cx.arc(0,0,22,0,7);cx.fill();cx.shadowColor='transparent';cx.strokeStyle=p===sel?'#1f2430':'#fff';cx.lineWidth=3;cx.stroke();
+  cx.font='700 14px "Alegreya SC",Georgia,serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#f7edd3';cx.strokeText(p.n,0,38);cx.fillStyle='#2e2118';cx.fillText(p.n,0,38);
+  cx.translate(-14,-14);cx.scale(7/6,7/6);cx.fillStyle='#fff';cx.fill(P[p.t],'evenodd');cx.restore()}
+})}
+new ResizeObserver(()=>{const d=devicePixelRatio||1;cv.width=cv.clientWidth*d;cv.height=cv.clientHeight*d;draw()}).observe(cv);
+document.fonts.ready.then(draw);
+
+function open(p){sel=p;$('#del').textContent='Löschen';$('#sheet').hidden=false;$('#name').value=p.n;$('#note').value=p.text;$('#note').placeholder=p.t==='buch'?'Text, den der Spieler im Buch liest …':'Notizen …';$('#show').hidden=p.t==='notiz'||p.t==='quest';$('#show').textContent=p.x==null?'Auf der Karte platzieren':'Auf der Karte zeigen';fields(p);links(p);draw()}
+function shut(){sel=null;$('#sheet').hidden=true;store();draw();list();crumb()}
+function view_(v){tab=v;const l=v!=='map';if(l){$('#add').textContent='+ '+NEU[v][1];$('#q').value=''}$('#list').hidden=!l;$('#tools').hidden=l;$('#pens').hidden=l||tool!=='pen';$('#icons').hidden=l||tool!=='icon';pick($('#tabs'),$(`[data-v=${v}]`));say('');shut()}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view_(b.dataset.v));
+const UI={monster:'M4 4l4 4h8l4-4-1 9c0 5-3 8-7 8s-7-3-7-8zM9 13h.01M15 13h.01',rezept:'M14 4l6 6-3 3-6-6zM11 10l-8 8 3 3 8-8',buch:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',list:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',npc:'M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c0-8 16-8 16 0',item:'M6 3h12l3 6-9 12L3 9zM3 9h18',quest:'M5 21V4h13l-3 4 3 4H5',pen:'M4 20l4-1L20 7l-3-3L5 16z',erase:'M8 20L3 15 14 4l7 7-9 9zM8 20h13M8 10l7 7',icon:'M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12zM12 7v4M10 9h4',hand:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',save:'M12 3v12M7 10l5 5 5-5M4 21h16',load:'M12 16V4M7 9l5-5 5 5M4 21h16'};
+const deco=(el,k)=>el.insertAdjacentHTML('afterbegin',`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${UI[k]}"/></svg>`);
+document.querySelectorAll('[data-v],[data-t]').forEach(b=>deco(b,b.dataset.v||b.dataset.t));
+for(const k of ['undo','save'])deco(document.getElementById(k),k);
+deco(document.getElementById('load').parentNode,'load');
+$('#stf').onchange=list;
+$('#q').oninput=list;
+$('#add').onclick=()=>{const [t,n]=NEU[tab],p={id:Date.now(),t,n,text:''};if(tab==='rezept')p.rezept=true;snap();S.places.push(p);store();list();open(p)};
+$('#show').onclick=()=>{const p=sel;if(!p)return;view_('map');if(p.x!=null)goMap(p.m||0);if(p.x==null){snap();p.m=cur;p.x=(cv.clientWidth/2-view.x)/view.z;p.y=(cv.clientHeight/3-view.y)/view.z;store()}view={x:cv.clientWidth/2-p.x,y:cv.clientHeight/3-p.y,z:1};open(p)};
+$('#close').onclick=shut;
+$('#name').oninput=e=>{if(sel){sel.n=e.target.value;later();draw()}};
+$('#note').oninput=e=>{if(sel){sel.text=e.target.value;later()}};
+$('#del').onclick=()=>{const b=$('#del');if(b.textContent==='Löschen'){b.textContent='Wirklich löschen?';return}if(S.places.some(p=>p.x!=null&&p.m===sel.id)||S.strokes.some(s=>s.m===sel.id)){say('Dieser Ort hat eine Unterkarte mit Inhalt. Leere sie zuerst.');return}snap();S.places=S.places.filter(p=>p!==sel);shut();say('Gelöscht. Im Karten-Tab holt „Rückgängig“ den Eintrag zurück.')};
+
+const ptr=new Map();let act=null;
+const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
+const world=q=>({x:(q.x-view.x)/view.z,y:(q.y-view.y)/view.z});
+const hit=w=>[...S.places].reverse().find(p=>here(p)&&Math.hypot(p.x-w.x,p.y-w.y)<26);
+const r1=n=>Math.round(n*10)/10;
+function erase(w){const r=12/view.z,left=S.strokes.filter(s=>{if(!here(s))return true;for(let i=0;i<s.pts.length;i+=3)if(Math.hypot(s.pts[i]-w.x,s.pts[i+1]-w.y)<r+s.w)return false;return true});
+ if(left.length<S.strokes.length){if(!act.snapped){snap();act.snapped=true}S.strokes=left}}
+cv.onpointerdown=e=>{
+ try{cv.setPointerCapture(e.pointerId)}catch(x){}
+ if(e.pointerType==='pen')penSeen=true;
+ const q=pos(e);
+ if(e.pointerType==='touch'){
+  if(act&&act.pen)return;
+  ptr.set(e.pointerId,q);
+  if(ptr.size>1){if(act&&act.kind==='draw'){S.strokes.pop();hist.pop()}act={kind:'pinch'};return}
+ }
+ const w=world(q),p=hit(w),erasing=tool==='erase'||(e.pointerType==='pen'&&(e.buttons&34));
+ let kind=erasing?'erase':tool;
+ if(e.pointerType==='touch'&&penSeen&&(kind==='pen'||kind==='erase'))kind='hand';
+ act={id:e.pointerId,pen:e.pointerType==='pen',kind,start:q,last:q,p:erasing?null:p,moved:false};
+ if(kind==='pen'&&!p){snap();act.kind='draw';const pr=e.pointerType==='pen'?e.pressure:.5;S.strokes.push({m:cur,c:color,w:width,pts:[r1(w.x),r1(w.y),r1(pr)]})}
+ if(kind==='erase')erase(w);
+ draw()};
+cv.onpointermove=e=>{
+ const q=pos(e);
+ if(ptr.has(e.pointerId)){
+  if(act&&act.kind==='pinch'){
+   const old=[...ptr.values()];ptr.set(e.pointerId,q);const now=[...ptr.values()];
+   if(now.length<2)return;
+   const m=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)||1});
+   const a=m(old),b=m(now),z=Math.min(4,Math.max(.25,view.z*b.d/a.d)),f=z/view.z;
+   view={x:b.x-(a.x-view.x)*f,y:b.y-(a.y-view.y)*f,z};draw();return}
+  ptr.set(e.pointerId,q)}
+ if(!act||act.id!==e.pointerId)return;
+ if(Math.hypot(q.x-act.start.x,q.y-act.start.y)>7)act.moved=true;
+ const w=world(q),dx=q.x-act.last.x,dy=q.y-act.last.y;act.last=q;
+ if(act.kind==='draw'){const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const c of l.length?l:[e]){const u=world(pos(c));S.strokes.at(-1).pts.push(r1(u.x),r1(u.y),r1(act.pen?c.pressure:.5))}}
+ else if(act.kind==='erase')erase(w);
+ else if(act.moved&&act.kind==='hand'&&act.p){if(!act.snapped){snap();act.snapped=true;act.p=S.places.find(p=>p.id===act.p.id)}act.p.x=w.x;act.p.y=w.y}
+ else if(act.moved&&!act.p){view.x+=dx;view.y+=dy}
+ draw()};
+cv.onpointerup=cv.onpointercancel=e=>{
+ ptr.delete(e.pointerId);
+ if(!act)return;
+ if(act.kind==='pinch'){if(!ptr.size)act=null;return}
+ if(act.id!==e.pointerId)return;
+ if(e.type==='pointerup'&&!act.moved){
+  if(act.p)open(S.places.find(p=>p.id===act.p.id));
+  else if(act.kind==='icon'){snap();const w=world(act.start),p={id:Date.now(),t:type,x:w.x,y:w.y,n:TYPES[type][0],text:'',m:cur};if(cur&&!isLoc(p))p.at=cur;S.places.push(p);open(p)}
+ }
+ act=null;later();draw()};
+
+function pick(row,b){row.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;pick($('#tools'),b);$('#pens').hidden=tool!=='pen';$('#icons').hidden=tool!=='icon'});
+const colors=[['#2e2118','Tinte'],['#2866a0','Wasser'],['#4d7a32','Wald'],['#8a5a2b','Erde'],['#a52a1e','Rot']],dots=document.createElement('span');
+for(const [c,n] of colors){const b=document.createElement('button');b.className='dot'+(c===color?' on':'');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{color=c;pick($('#pens'),b)};$('#pens').append(b)}
+for(const [w,n] of [[1.5,'Fein'],[3,'Mittel'],[9,'Breit']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{width=w;$('#pens').querySelectorAll('button:not(.dot)').forEach(x=>x.classList.remove('on'));b.classList.add('on')};if(w===width)b.className='on';$('#pens').append(b)}
+for(const k in TYPES){if(k==='notiz'||k==='quest')continue;const b=document.createElement('button');b.innerHTML=svg(k)+TYPES[k][0];if(k===type)b.className='on';b.onclick=()=>{type=k;pick($('#icons'),b)};$('#icons').append(b)}
+$('#undo').onclick=()=>{const h=hist.pop();if(h){S=h;shut()}};
+$('#load').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;snap();S=d;canSave=true;shut();say('Karte geladen.')}catch(x){say('Diese Datei ist keine Kartenbuch-Sicherung.')}e.target.value=''};
+(async()=>{const dl=await window.claude?.use?.('downloads');$('#save').hidden=false;
+ if(!dl){$('#save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='kartenbuch.json';a.click();say('Sicherung heruntergeladen.')};return}
+ $('#save').onclick=async()=>{try{await dl.save({filename:'kartenbuch.json',data:JSON.stringify(S)});say('Sicherung gespeichert.')}catch(e){say('Nicht gesichert.')}}})();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');navigator.storage?.persist?.()</script>
+</body>
+</html>
