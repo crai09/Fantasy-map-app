@@ -76,16 +76,61 @@ canvas#map{background:radial-gradient(ellipse at center,#f6eed8 40%,#dcc99c)}
 #tools button{flex:1 0 auto}#list{padding:12px 14px 32px}#list h2{margin:22px 0 10px}
 #links,#fields{padding-top:8px;border-top:1px solid var(--soft)}#del{color:#e5484d}
 @media(max-height:500px){#tabs{grid-template-columns:repeat(8,1fr)}#tabs svg{display:none}#head{display:none}}
+#jump{position:absolute;top:10px;right:10px;z-index:1;display:flex;align-items:center;gap:6px;background:var(--card);color:var(--fg);box-shadow:0 3px 14px #0004;padding:8px 14px;min-height:44px}
+#jlist{position:absolute;top:62px;left:10px;right:10px;max-height:calc(100% - 74px);overflow:auto;z-index:1;background:var(--card);color:var(--fg);border-radius:18px;box-shadow:0 8px 30px #0005;padding:12px}
+#jq{width:100%;font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:10px;user-select:text;-webkit-user-select:text}
+#jlist h3{font-size:13px;margin:12px 0 6px;padding-left:10px;border-left:4px solid var(--sel)}
+.jr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px;white-space:normal;border-left:5px solid var(--c)}.jr .badge{width:34px;height:34px;color:#fff;background:var(--c)}
+@media(min-width:800px){#jlist{left:auto;width:360px}}
+.tr{color:#1c1e2e;font-weight:700;padding:4px 12px}.tr.on{outline:3px solid var(--sel);outline-offset:1px}#pens small{font-weight:700;opacity:.7;padding:0 4px;white-space:nowrap}
+#jf{font:inherit;color:inherit;background:var(--soft);border:0;border-radius:12px;padding:10px;width:100%;margin-top:6px}
+:root{--bar:#fef7ff;--card:#f3edf7;--soft:#e6e0e9;--fg:#1d1b20;--ink:#1d1b20;--sheet:#f7f2fa;--sel:#6750a4;--onp:#fff;--sc:#e8def8;--osc:#1d192b;--pc:#eaddff;--opc:#21005d;--out:#cac4d0}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bar:#141218;--card:#211f26;--soft:#2b2930;--fg:#e6e0e9;--ink:#e6e0e9;--sheet:#1d1b20;--sel:#d0bcff;--onp:#381e72;--sc:#4a4458;--osc:#e8def8;--pc:#4f378b;--opc:#eaddff;--out:#49454f}}
+:root[data-theme="dark"]{--bar:#141218;--card:#211f26;--soft:#2b2930;--fg:#e6e0e9;--ink:#e6e0e9;--sheet:#1d1b20;--sel:#d0bcff;--onp:#381e72;--sc:#4a4458;--osc:#e8def8;--pc:#4f378b;--opc:#eaddff;--out:#49454f}
+body,button,input,select,textarea{font-family:system-ui,Roboto,"Segoe UI",sans-serif}
+button,.btn{background:var(--sc);color:var(--osc);border:0;border-radius:999px;font-weight:600;letter-spacing:.1px}
+button.on{background:var(--sel);color:var(--onp)}
+.dot{border:3px solid var(--bar);box-shadow:0 0 0 1px var(--out)}.dot.on{outline:3px solid var(--sel)}
+#head{padding:10px 16px 4px}#head strong{font:400 24px system-ui,Roboto,sans-serif;color:var(--fg)}
+#head button,#head .btn{min-height:36px}
+#tools{padding:6px 12px}#tools button,#tools .btn{flex-direction:row;gap:6px;min-height:40px;min-width:0;padding:4px 14px;font-size:13px}
+#tools button svg,#head svg{width:18px;height:18px}
+#pens{padding:2px 12px 8px}
+#tabs{background:var(--card);box-shadow:none;border-radius:0;border-top:1px solid var(--out);padding:10px 4px 8px;gap:4px 0}
+#tabs button{background:none;color:var(--fg);font-size:12px;font-weight:600;gap:4px;min-height:52px;border-radius:12px}
+#tabs button.on{background:none;color:var(--fg)}
+#tabs svg{width:56px;height:30px;padding:3px 17px;border-radius:15px;box-sizing:border-box;transition:background .2s}
+#tabs button.on svg{background:var(--sc);color:var(--osc)}
+#wrap{margin:0 10px 10px;border-radius:28px;box-shadow:none;border:1px solid var(--out)}
+canvas#map{background:#f3ead2}
+#jump{background:var(--pc);color:var(--opc);border-radius:16px;box-shadow:0 2px 8px #0003;font-weight:600;top:12px;right:12px}
+#jlist{border-radius:28px;background:var(--card);box-shadow:0 6px 24px #0004}
+#jq,#q,#jf,#stf{background:var(--soft);border-radius:28px;box-shadow:none;padding:13px 18px;border:0}#jf,#stf{border-radius:16px}
+#list{padding:12px 14px 32px;background:var(--bar)}
+#list h2{font:600 14px system-ui,Roboto,sans-serif;text-transform:uppercase;letter-spacing:.8px;margin:24px 4px 10px}
+#list h3,#jlist h3{font-size:12px;font-weight:700;letter-spacing:.4px;opacity:.8}
+#list .card{background:var(--card);color:var(--fg);border-radius:20px;box-shadow:none;border:1px solid var(--out)}
+.badge{border-radius:16px}.chip{border-width:1px;border-radius:8px;background:var(--bar);color:var(--fg)}
+.jr,#links .ref{color:var(--fg);background:var(--card);border:1px solid var(--out);border-left:5px solid var(--c);border-radius:16px}
+#sheet{background:var(--sheet);border-radius:28px 28px 0 0;box-shadow:0 -4px 24px #0004;padding:10px 16px 18px}
+#sheet::before{content:"";width:32px;height:4px;border-radius:2px;background:var(--out);align-self:center;flex:none;margin-bottom:6px}
+#name{font:400 24px system-ui,Roboto,sans-serif!important}
+#sheet input,#sheet textarea,#fields select,#fields textarea,#links select{background:var(--soft);border-radius:16px}
+#links,#fields{border-top:1px solid var(--out)}
+.tr{border-radius:999px}
+@media(min-width:800px){#sheet{border-radius:28px 0 0 28px}}
+#fs{position:absolute;bottom:12px;right:12px;z-index:1;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:16px;background:var(--pc);color:var(--opc);box-shadow:0 2px 8px #0003}
+body.full #head,body.full #tabs,body.full #msg:empty{display:none}body.full #wrap{margin:0 6px 6px;border-radius:20px}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6d4aff"><link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#6750a4"><link rel="icon" href="icon-192.png">
 </head>
 <body>
 <header class="row" id="head"><strong>Kartenbuch</strong><button id="save" hidden>Sichern</button><label class="btn">Laden<input id="load" type="file" accept=".json" hidden></label></header>
 <nav class="row" id="tabs"><button data-v="map" class="on">Karte</button><button data-v="quest">Quests</button><button data-v="npc">NPCs</button><button data-v="monster">Monster</button><button data-v="item">Items</button><button data-v="rezept">Rezepte</button><button data-v="buch">Bücher</button><button data-v="list">Notizen</button></nav>
 <div class="row" id="tools">
- <button data-t="pen" class="on">Stift</button>
+ <button data-t="pen" class="on">Pinsel</button>
  <button data-t="erase">Radierer</button>
- <button data-t="icon">Orte</button>
+ <button data-t="icon">Setzen</button>
  <button data-t="hand">Bewegen</button>
  <button id="undo">Rückgängig</button>
 </div>
@@ -95,6 +140,9 @@ canvas#map{background:radial-gradient(ellipse at center,#f6eed8 40%,#dcc99c)}
 <div id="msg" role="status"></div>
 <div id="wrap">
  <canvas id="map" aria-label="Karte"></canvas>
+ <button id="jump">Springen zu …</button>
+ <button id="fs" aria-label="Vollbild"></button>
+ <div id="jlist" hidden><input id="jq" type="search" placeholder="Suchen" aria-label="Suchen"><select id="jf" aria-label="Filter"><option value="">Alles</option><option value="ort">Orte</option><option value="npc">NPCs</option><option value="monster">Monster</option><option value="item">Items</option><option value="buch">Bücher</option><option value="marker">Marker</option></select><div id="jitems"></div></div>
  <div id="list" hidden><input id="q" type="search" placeholder="Suchen" aria-label="Suchen"><select id="stf" aria-label="Nach Status filtern"><option value="">Alle Status</option><option>Idee</option><option>In Arbeit</option><option>Fertig</option></select><button id="add" class="on" style="width:100%;margin-top:8px"></button><div id="cards"></div></div>
  <div id="sheet" hidden>
   <button id="show">Auf der Karte zeigen</button>
@@ -174,7 +222,8 @@ function links(p){const box=$('#links');box.textContent='';
  else if(p.t!=='notiz'){head('Befindet sich in');const s=document.createElement('select');s.setAttribute('aria-label','Befindet sich in');s.add(new Option('Kein Ort zugeordnet',''));
   for(const o of S.places.filter(isLoc))s.add(new Option(o.n,o.id));s.value=p.at&&byId(p.at)?p.at:'';s.onchange=()=>{p.at=+s.value||undefined;store();list()};box.append(s);
   if(p.at&&byId(p.at))row(byId(p.at));extra(p,head,row,box)}}
-TYPES.monster=['Monster'];TYPES.buch=['Lore-Buch'];
+TYPES.monster=['Monster'];TYPES.buch=['Lore-Buch'];TYPES.marker=['Marker'];
+ICONS.marker='M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zM12 6.5a2.5 2.5 0 110 5 2.5 2.5 0 010-5z';
 ICONS.monster='M3 3l5 4h8l5-4-1 9c0 6-4 10-8 10s-8-4-8-10zM7 11l4 2-3 2zM17 11l-4 2 3 2z';
 ICONS.buch='M3 4c4-2 7-1 8 1v16c-2-2-5-2-8-1zM21 4c-4-2-7-1-8 1v16c2-2 5-2 8-1z';
 TYPES.quest=['Quest'];ICONS.quest='M5 2h14v20l-7-4-7 4zM11 6h2v6h-2zM11 13.5h2v2h-2z';
@@ -192,7 +241,7 @@ function fields(p){const box=$('#fields');box.textContent='';p.f=p.f||{};
  add('Status',sel_(STAT),p.st||'Idee',v=>p.st=v);
  for(const [k,n,o] of FIELDS[p.t]||FIELDS_X[p.t]||[]){const el=Array.isArray(o)?sel_(o):document.createElement(o?'textarea':'input');if(o===1)el.rows=3;if(k==='kat'){el.setAttribute('list','kats');const d=document.createElement('datalist');d.id='kats';for(const c of new Set([...AUTO.map(a=>a[0]),...S.places.filter(x=>x.t==='item').map(catOf)]))d.append(new Option(c));box.append(d)}add(n,el,p.f[k]||(Array.isArray(o)?o[0]:''),v=>p.f[k]=v)}}
 const NEU={monster:['monster','Neues Monster'],buch:['buch','Neues Buch'],rezept:['item','Neues Rezept'],quest:['quest','Neue Quest'],list:['notiz','Neue Notiz'],npc:['npc','Neuer NPC'],item:['item','Neues Item']};
-const CATS=[['Monster','#be123c',['monster']],['Lore-Bücher','#92400e',['buch']],['Crafting-Rezepte','#0369a1',['rezept']],['Quests','#ea580c',['quest']],['Allgemeine Notizen','#64748b',['notiz']],['NPCs','#0f766e',['npc']],['Items','#a21caf',['item']],['Siedlungen','#b7791f',['stadt','dorf','haus']],['Bauwerke','#5b5bd6',['muehle','burg','turm','tempel','taverne']],['Gefahren','#c2413b',['dungeon','hoehle']],['Natur','#2f855a',['wald','berg']]];
+const CATS=[['Marker','#e11d48',['marker']],['Monster','#be123c',['monster']],['Lore-Bücher','#92400e',['buch']],['Crafting-Rezepte','#0369a1',['rezept']],['Quests','#ea580c',['quest']],['Allgemeine Notizen','#64748b',['notiz']],['NPCs','#0f766e',['npc']],['Items','#a21caf',['item']],['Siedlungen','#b7791f',['stadt','dorf','haus']],['Bauwerke','#5b5bd6',['muehle','burg','turm','tempel','taverne']],['Gefahren','#c2413b',['dungeon','hoehle']],['Natur','#2f855a',['wald','berg']]];
 const COL={};CATS.forEach(c=>c[2].forEach(k=>COL[k]=c[1]));
 const P={};for(const k in TYPES){TYPES[k][1]=ICONS[k];P[k]=new Path2D(ICONS[k])}
 const svg=k=>`<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="${ICONS[k]}"/></svg>`;
@@ -223,10 +272,11 @@ function draw(){if(queued)return;queued=true;requestAnimationFrame(()=>{queued=f
  for(let x=Math.floor(x0/50)*50;x<x0+W;x+=50){cx.moveTo(x,y0);cx.lineTo(x,y0+H)}
  for(let y=Math.floor(y0/50)*50;y<y0+H;y+=50){cx.moveTo(x0,y);cx.lineTo(x0+W,y)}
  cx.stroke();
- for(const s of S.strokes){if(!here(s))continue;cx.strokeStyle=s.c;const a=s.pts;
+ for(const s of S.strokes.filter(s=>here(s)&&s.f))terr(s);
+ for(const s of S.strokes){if(!here(s)||s.f)continue;cx.strokeStyle=s.c;const a=s.pts;
   for(let i=0;i<a.length;i+=3){const j=i?i-3:0;cx.lineWidth=s.w*(.4+1.2*a[i+2]);cx.beginPath();cx.moveTo(a[j],a[j+1]);cx.lineTo(a[i]+.01,a[i+1]);cx.stroke()}}
  for(const p of S.places){if(p.x==null||!here(p))continue;cx.save();;cx.translate(p.x,p.y);
-  cx.shadowColor='#0005';cx.shadowBlur=8;cx.shadowOffsetY=3;cx.fillStyle=COL[p.t];cx.beginPath();cx.arc(0,0,22,0,7);cx.fill();cx.shadowColor='transparent';cx.strokeStyle=p===sel?'#1f2430':'#fff';cx.lineWidth=3;cx.stroke();
+  cx.shadowColor='#0005';cx.shadowBlur=8;cx.shadowOffsetY=3;cx.fillStyle=colorOf(p);cx.beginPath();cx.arc(0,0,22,0,7);cx.fill();cx.shadowColor='transparent';cx.strokeStyle=(p===sel||p===flash)?'#ffb020':'#fff';cx.lineWidth=p===flash?7:3;cx.stroke();
   cx.font='700 14px "Alegreya SC",Georgia,serif';cx.textAlign='center';cx.lineWidth=4;cx.strokeStyle='#f7edd3';cx.strokeText(p.n,0,38);cx.fillStyle='#2e2118';cx.fillText(p.n,0,38);
   cx.translate(-14,-14);cx.scale(7/6,7/6);cx.fillStyle='#fff';cx.fill(P[p.t],'evenodd');cx.restore()}
 })}
@@ -235,7 +285,7 @@ document.fonts.ready.then(draw);
 
 function open(p){sel=p;$('#del').textContent='Löschen';$('#sheet').hidden=false;$('#name').value=p.n;$('#note').value=p.text;$('#note').placeholder=p.t==='buch'?'Text, den der Spieler im Buch liest …':'Notizen …';$('#show').hidden=p.t==='notiz'||p.t==='quest';$('#show').textContent=p.x==null?'Auf der Karte platzieren':'Auf der Karte zeigen';fields(p);links(p);draw()}
 function shut(){sel=null;$('#sheet').hidden=true;store();draw();list();crumb()}
-function view_(v){tab=v;const l=v!=='map';if(l){$('#add').textContent='+ '+NEU[v][1];$('#q').value=''}$('#list').hidden=!l;$('#tools').hidden=l;$('#pens').hidden=l||tool!=='pen';$('#icons').hidden=l||tool!=='icon';pick($('#tabs'),$(`[data-v=${v}]`));say('');shut()}
+function view_(v){tab=v;const l=v!=='map';if(l){$('#add').textContent='+ '+NEU[v][1];$('#q').value=''}$('#list').hidden=!l;$('#jump').hidden=l;$('#fs').hidden=l;$('#jlist').hidden=true;$('#tools').hidden=l;$('#pens').hidden=l||tool!=='pen';$('#icons').hidden=l||tool!=='icon';pick($('#tabs'),$(`[data-v=${v}]`));say('');shut()}
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>view_(b.dataset.v));
 const UI={monster:'M4 4l4 4h8l4-4-1 9c0 5-3 8-7 8s-7-3-7-8zM9 13h.01M15 13h.01',rezept:'M14 4l6 6-3 3-6-6zM11 10l-8 8 3 3 8-8',buch:'M12 6C9 4 6 4 3 5v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14',map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14',list:'M6 3h12v18H6zM9 8h6M9 12h6M9 16h4',npc:'M12 4a4 4 0 110 8 4 4 0 010-8zM4 21c0-8 16-8 16 0',item:'M6 3h12l3 6-9 12L3 9zM3 9h18',quest:'M5 21V4h13l-3 4 3 4H5',pen:'M4 20l4-1L20 7l-3-3L5 16z',erase:'M8 20L3 15 14 4l7 7-9 9zM8 20h13M8 10l7 7',icon:'M12 21s7-6 7-12a7 7 0 10-14 0c0 6 7 12 7 12zM12 7v4M10 9h4',hand:'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3',undo:'M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3',save:'M12 3v12M7 10l5 5 5-5M4 21h16',load:'M12 16V4M7 9l5-5 5 5M4 21h16'};
 const deco=(el,k)=>el.insertAdjacentHTML('afterbegin',`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${UI[k]}"/></svg>`);
@@ -244,6 +294,23 @@ for(const k of ['undo','save'])deco(document.getElementById(k),k);
 deco(document.getElementById('load').parentNode,'load');
 $('#stf').onchange=list;
 $('#q').oninput=list;
+let flash=null;
+function jumpList(){const box=$('#jitems'),q=$('#jq').value.toLowerCase(),g=new Map();box.textContent='';
+ for(const p of S.places.filter(p=>p.x!=null&&(!$('#jf').value||($('#jf').value==='ort'?isLoc(p)&&p.t!=='marker':p.t===$('#jf').value))&&(p.n+' '+TYPES[p.t][0]).toLowerCase().includes(q))){const k=p.m||0;if(!g.has(k))g.set(k,[]);g.get(k).push(p)}
+ const keys=[...g.keys()].sort((a,b)=>!a?-1:!b?1:(byId(a)?.n||'').localeCompare(byId(b)?.n||'','de'));
+ for(const k of keys){const h=document.createElement('h3');h.textContent=k?'In: '+(byId(k)?.n||'?'):'Weltkarte';box.append(h);
+  for(const p of g.get(k).sort((a,b)=>TYPES[a.t][0].localeCompare(TYPES[b.t][0],'de')||a.n.localeCompare(b.n,'de'))){const b=document.createElement('button');b.className='jr';b.style.setProperty('--c',COL[p.t]);b.innerHTML=`<span class="badge">${svg(p.t)}</span><span></span>`;b.children[1].textContent=p.n+' ('+TYPES[p.t][0]+')';b.onclick=()=>jumpTo(p);box.append(b)}}
+ if(!box.firstChild)box.textContent=q?'Nichts gefunden.':'Noch nichts auf den Karten platziert.'}
+function jumpTo(p){$('#jlist').hidden=true;if(tab!=='map')view_('map');goMap(p.m||0);view={x:cv.clientWidth/2-p.x*view.z,y:cv.clientHeight/2-p.y*view.z,z:view.z};flash=p;setTimeout(()=>{flash=null;draw()},2500);draw()}
+$('#jump').onclick=()=>{const o=$('#jlist').hidden;$('#jlist').hidden=!o;if(o){$('#jq').value='';jumpList()}};
+$('#jq').oninput=jumpList;$('#jf').onchange=jumpList;
+const FSI={on:'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5',off:'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'};
+function full(on){document.body.classList.toggle('full',on);$('#fs').setAttribute('aria-label',on?'Vollbild beenden':'Vollbild');
+ $('#fs').innerHTML=`<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${on?FSI.off:FSI.on}"/></svg>`;
+ try{if(on)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}}
+$('#fs').onclick=()=>full(!document.body.classList.contains('full'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full'))full(false)});
+full(false);
 $('#add').onclick=()=>{const [t,n]=NEU[tab],p={id:Date.now(),t,n,text:''};if(tab==='rezept')p.rezept=true;snap();S.places.push(p);store();list();open(p)};
 $('#show').onclick=()=>{const p=sel;if(!p)return;view_('map');if(p.x!=null)goMap(p.m||0);if(p.x==null){snap();p.m=cur;p.x=(cv.clientWidth/2-view.x)/view.z;p.y=(cv.clientHeight/3-view.y)/view.z;store()}view={x:cv.clientWidth/2-p.x,y:cv.clientHeight/3-p.y,z:1};open(p)};
 $('#close').onclick=shut;
@@ -256,7 +323,7 @@ const pos=e=>{const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.c
 const world=q=>({x:(q.x-view.x)/view.z,y:(q.y-view.y)/view.z});
 const hit=w=>[...S.places].reverse().find(p=>here(p)&&Math.hypot(p.x-w.x,p.y-w.y)<26);
 const r1=n=>Math.round(n*10)/10;
-function erase(w){const r=12/view.z,left=S.strokes.filter(s=>{if(!here(s))return true;for(let i=0;i<s.pts.length;i+=3)if(Math.hypot(s.pts[i]-w.x,s.pts[i+1]-w.y)<r+s.w)return false;return true});
+function erase(w){const r=12/view.z,left=S.strokes.filter(s=>{if(!here(s))return true;for(let i=0;i<s.pts.length;i+=3)if(Math.hypot(s.pts[i]-w.x,s.pts[i+1]-w.y)<r+(s.f?s.w/2:s.w))return false;return true});
  if(left.length<S.strokes.length){if(!act.snapped){snap();act.snapped=true}S.strokes=left}}
 cv.onpointerdown=e=>{
  try{cv.setPointerCapture(e.pointerId)}catch(x){}
@@ -271,7 +338,7 @@ cv.onpointerdown=e=>{
  let kind=erasing?'erase':tool;
  if(e.pointerType==='touch'&&penSeen&&(kind==='pen'||kind==='erase'))kind='hand';
  act={id:e.pointerId,pen:e.pointerType==='pen',kind,start:q,last:q,p:erasing?null:p,moved:false};
- if(kind==='pen'&&!p){snap();act.kind='draw';const pr=e.pointerType==='pen'?e.pressure:.5;S.strokes.push({m:cur,c:color,w:width,pts:[r1(w.x),r1(w.y),r1(pr)]})}
+ if(kind==='pen'&&!p){snap();act.kind='draw';const pr=e.pointerType==='pen'?e.pressure:.5;S.strokes.push({m:cur,c:color,f:terrain||undefined,w:terrain?width*12:width,pts:[r1(w.x),r1(w.y),r1(pr)]})}
  if(kind==='erase')erase(w);
  draw()};
 cv.onpointermove=e=>{
@@ -306,9 +373,27 @@ cv.onpointerup=cv.onpointercancel=e=>{
 function pick(row,b){row.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));b.classList.add('on')}
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tool=b.dataset.t;pick($('#tools'),b);$('#pens').hidden=tool!=='pen';$('#icons').hidden=tool!=='icon'});
 const colors=[['#2e2118','Tinte'],['#2866a0','Wasser'],['#4d7a32','Wald'],['#8a5a2b','Erde'],['#a52a1e','Rot']],dots=document.createElement('span');
-for(const [c,n] of colors){const b=document.createElement('button');b.className='dot'+(c===color?' on':'');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{color=c;pick($('#pens'),b)};$('#pens').append(b)}
-for(const [w,n] of [[1.5,'Fein'],[3,'Mittel'],[9,'Breit']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{width=w;$('#pens').querySelectorAll('button:not(.dot)').forEach(x=>x.classList.remove('on'));b.classList.add('on')};if(w===width)b.className='on';$('#pens').append(b)}
+for(const [c,n] of colors){const b=document.createElement('button');b.className='dot'+(c===color?' on':'');b.style.background=c;b.setAttribute('aria-label',n);b.onclick=()=>{color=c;terrain=null;grp('#pens .dot,#pens .tr',b)};$('#pens').append(b)}
+for(const [w,n] of [[1.5,'Fein'],[3,'Mittel'],[9,'Breit']]){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{width=w;$('#pens').querySelectorAll('button.wd').forEach(x=>x.classList.remove('on'));b.classList.add('on')};b.className=w===width?'wd on':'wd';$('#pens').append(b)}
 for(const k in TYPES){if(k==='notiz'||k==='quest')continue;const b=document.createElement('button');b.innerHTML=svg(k)+TYPES[k][0];if(k===type)b.className='on';b.onclick=()=>{type=k;pick($('#icons'),b)};$('#icons').append(b)}
+let terrain=null;const grp=(s,b)=>{document.querySelectorAll(s).forEach(x=>x.classList.remove('on'));b.classList.add('on')};
+const TER={gras:['Gras','#a3c46f'],wald:['Wald','#6c9a58'],wasser:['Wasser','#72b0d6'],sand:['Sand / Wüste','#e6cf93'],schnee:['Schnee','#f1f4f7'],fels:['Fels','#aaa294']},PAT={};
+const TILE={
+ gras:g=>{g.strokeStyle='#6f944299';g.lineWidth=1.5;for(const [x,y] of [[6,10],[22,22],[17,5]]){g.beginPath();g.moveTo(x-3,y+3);g.lineTo(x,y-3);g.lineTo(x+3,y+3);g.stroke()}},
+ wald:g=>{g.fillStyle='#3d6b3a77';for(const [x,y,r] of [[8,9,5],[24,22,6],[23,6,3]]){g.beginPath();g.arc(x,y,r,0,7);g.fill()}},
+ wasser:g=>{g.strokeStyle='#ffffff99';g.lineWidth=1.6;for(const [x,y] of [[3,9],[19,24]]){g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+4,y-5,x+8,y);g.quadraticCurveTo(x+12,y+5,x+16,y);g.stroke()}},
+ sand:g=>{g.fillStyle='#b8995599';for(const [x,y] of [[5,6],[20,12],[11,24],[27,28],[28,4]]){g.beginPath();g.arc(x,y,1.5,0,7);g.fill()}},
+ schnee:g=>{g.fillStyle='#8fa8c088';for(const [x,y] of [[6,8],[22,14],[12,26],[28,28]]){g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}},
+ fels:g=>{g.strokeStyle='#6f685f88';g.lineWidth=1.4;for(const [x,y] of [[5,8],[20,20],[14,4]]){g.beginPath();g.moveTo(x,y);g.lineTo(x+6,y+3);g.lineTo(x+4,y+9);g.stroke()}}};
+function terr(s){const a=s.pts;cx.lineCap=cx.lineJoin='round';cx.lineWidth=s.w;cx.beginPath();cx.moveTo(a[0],a[1]);for(let i=3;i<a.length;i+=3)cx.lineTo(a[i],a[i+1]);cx.lineTo(a[a.length-3]+.01,a[a.length-2]);
+ cx.strokeStyle=TER[s.f][1];cx.stroke();
+ if(!PAT[s.f]){const c=document.createElement('canvas');c.width=c.height=32;TILE[s.f](c.getContext('2d'));PAT[s.f]=cx.createPattern(c,'repeat')}
+ cx.strokeStyle=PAT[s.f];cx.stroke()}
+{const sm=document.createElement('small');sm.textContent='Flächen:';$('#pens').append(sm);
+ for(const k in TER){const b=document.createElement('button');b.className='tr';b.textContent=TER[k][0];b.style.background=TER[k][1];b.onclick=()=>{terrain=k;grp('#pens .dot,#pens .tr',b)};$('#pens').append(b)}}
+const MC={Rot:'#e11d48',Blau:'#2563eb',Grün:'#16a34a',Gelb:'#eab308',Violett:'#7c3aed',Schwarz:'#1f2937'};
+const colorOf=p=>p.t==='marker'?MC[p.f?.farbe||'Rot']||MC.Rot:COL[p.t];
+FIELDS_X.marker=[['farbe','Farbe',Object.keys(MC)]];
 $('#undo').onclick=()=>{const h=hist.pop();if(h){S=h;shut()}};
 $('#load').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!valid(d))throw 0;snap();S=d;canSave=true;shut();say('Karte geladen.')}catch(x){say('Diese Datei ist keine Kartenbuch-Sicherung.')}e.target.value=''};
 (async()=>{const dl=await window.claude?.use?.('downloads');$('#save').hidden=false;
